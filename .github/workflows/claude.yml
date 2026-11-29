@@ -133,6 +133,14 @@ jobs:
           BODY_SRC="$(printf '%s\n' "$BODY_SRC" | grep -viE '^[[:space:]]*risk level:' || true)"
           {
             printf '%s\n' "$BODY_SRC"
+            # Reaching here means the trigger was an issue, not a PR (a PR exits
+            # above). Link it so merging closes the task issue instead of leaving
+            # it open forever. The dispatcher still reads it as DONE: it checks
+            # for a merged claude/issue-<N>-* head before the issue's state.
+            if [ -n "${ISSUE_PR_NUM:-}" ]; then
+              echo
+              echo "Closes #${ISSUE_PR_NUM}"
+            fi
             echo
             echo "Risk level: ${RISK}"
             echo
